@@ -1896,7 +1896,7 @@ hot?.ready ? hot.ready(start) : start(hot?.data);
     try {
       const a = await fetch("https://api.open-meteo.com/v1/forecast?latitude=49.0094&longitude=8.4044&current=temperature_2m,weather_code,is_day&timezone=Europe%2FBerlin"); if (!a.ok) throw 0;
       const w = (await a.json()).current, word = sky(w.weather_code, w.is_day); if (!Number.isFinite(w.temperature_2m)) throw 0;
-      el("sky").textContent = " · " + Math.round(w.temperature_2m) + "°C, " + word;
+      el("sky").textContent = ", " + Math.round(w.temperature_2m) + "°C, " + word;
     } catch { el("sky").textContent = ""; last = Date.now() - 54e4; }   // no weather: show only the time, try again in a minute
   };
   weather(); setInterval(weather, 3e4); document.addEventListener("visibilitychange", weather);
