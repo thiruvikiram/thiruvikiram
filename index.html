@@ -2479,7 +2479,7 @@ function start(d) {
 hot?.ready ? hot.ready(start) : start(hot?.data);
 // The website looks for a newer version by itself, when it opens and when you come back to the tab (never while driving)
 if (/github\.io$/.test(location.hostname)) {
-  const VERSION = "202612231729", look4new = async () => {
+  const VERSION = "202612231732", look4new = async () => {
     if (started || document.hidden) return;
     try { const a = await fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); if (!a.ok) return; const now = (await a.text()).trim(); if (!/^\d+$/.test(now) || +now <= +VERSION || started || new URLSearchParams(location.search).get("v") === now) return; location.replace(location.pathname + "?v=" + now + location.hash); } catch (e) {}
   };
