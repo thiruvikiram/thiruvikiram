@@ -73,6 +73,13 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;margin:0 0 14px;alig
 @media(max-width:400px){#home .bar button:not(.ic){font-size:14px;padding:3px 2px 0}#home .ic{width:28px}#deck button{font-size:14px;padding:3px 5px 0;gap:6px}#sky{white-space:nowrap}#board p{margin-left:0}}
 @media(min-width:821px) and (max-height:560px),(min-width:560px) and (max-height:480px){#home{padding:10px 20px 0;grid-template:auto 1fr auto/auto 1fr}#board{grid-area:1/1;margin:0}#board h1{column-gap:9px}#board h1 .wheel{width:36px;height:36px}#board h1 b{font-size:36px}#board h1 span{display:none}#boardLine{display:none}#board p{margin:2px 0 0 45px;font-size:14px}.bar{grid-area:1/2;justify-self:end}#trip{grid-area:3/1/4/3;margin:0 -20px;padding-bottom:8px;gap:4px}#strip button{padding-top:14px;font-size:13px}#strip small{display:none}#deck{display:flex;flex-wrap:nowrap;width:auto}#lines{display:flex}#deck button,#deck #go{min-height:46px;font-size:15px;padding:3px 11px 0}#lines button{white-space:nowrap}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#muteAll{width:100%;min-height:50px;border-radius:11px;background:#ffffff14;font-weight:800;padding-top:3px}#muteAll[aria-pressed=false]{background:#ff5a3c;color:#1a0703}.loud{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;margin:10px 0 12px}.loud input{width:100%;height:34px;margin:0;accent-color:var(--neon)}
+#music [hidden]{display:none}#stations{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:11px 0 12px}#stations button{min-height:50px;border-radius:10px;background:#ffffff12;text-align:left;padding:7px 12px 5px;font-weight:800;line-height:1.15}#stations small{display:block;font-weight:600;font-size:13px;color:#c3d8ca}#stations button[aria-pressed=true]{background:var(--neon);color:var(--dark)}#stations button[aria-pressed=true] small{color:var(--dark)}
+#tubeForm{margin:12px 0 8px}#tubeForm div{display:flex;gap:8px;margin-top:6px}#tubeLink{flex:1;min-width:0;min-height:48px;border-radius:10px;border:2px solid #f4fff666;background:#0000;color:inherit;font:inherit;font-size:16px;padding:3px 12px 0}#tubeForm button{min-height:48px;border-radius:10px;background:var(--neon);color:var(--dark);font-weight:800;padding:3px 20px 0}#tubeSay{min-height:1.3em;color:#ffb4a4}.note{font-size:13px;color:#c3d8ca}
+#tube{position:fixed;left:14px;top:14px;z-index:5;width:290px;height:234px;background:#08241d;border-radius:12px;overflow:hidden;box-shadow:0 8px 26px #0007}#tube[hidden]{display:none}#tube iframe{position:absolute;left:0;top:34px;width:100%;height:200px;border:0}#tube b{position:absolute;left:13px;top:9px;font-size:15px}#tubeShut{position:absolute;right:0;top:0;width:40px;min-height:34px;color:#fff}
+@media(min-width:560px){#sheet:has(#music.show) .card{width:min(620px,100%)}#stations{grid-template-columns:1fr 1fr 1fr}}
+body.tubes #map{display:none!important}@media(max-width:820px) and (orientation:portrait){#tube{top:128px;width:220px}}@media(max-width:420px){#tools .ic{width:32px}}
 </style>
 </head>
 <body class="home loading">
@@ -116,19 +123,27 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;margin:0 0 14px;alig
 
 <div id="hud">
   <div id="tip" role="status"><kbd id="tipKey" hidden></kbd><span id="tipText"></span></div>
-  <div class="bar" id="tools"><button class="ic cam" id="viewBtn" aria-label="Change view"></button><button class="ic pau" id="pauseBtn" aria-label="Pause"></button></div>
+  <div class="bar" id="tools"><button class="ic snd" aria-label="Sound" aria-pressed="true"></button><button class="ic cam" id="viewBtn" aria-label="Change view"></button><button class="ic pau" id="pauseBtn" aria-label="Pause"></button></div>
   <canvas id="map" width="300" height="300" aria-label="Small map"></canvas>
   <div id="panel"><div id="limit" title="Speed limit">50</div><div class="big"><b id="speed">0</b> km/h</div><div class="nextStop"><span id="stop">…</span><small><svg id="arrow" width="15" height="15" viewBox="-10 -10 20 20" aria-hidden="true"><path d="M0-9L7 8 0 4-7 8Z" fill="currentColor"/></svg> <span id="dist"></span> · <span id="aboard">0</span> on board</small></div><span id="total" hidden>0</span></div>
   <div class="pad" id="padL"><button data-key="ArrowLeft" aria-label="Steer left"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path transform="rotate(-90)" d="M0-10L10 1H4V10H-4V1H-10Z"/></svg></button><button data-key="ArrowRight" aria-label="Steer right"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path transform="rotate(90)" d="M0-10L10 1H4V10H-4V1H-10Z"/></svg></button></div>
   <div class="pad" id="padR"><button class="brake" data-key=" ">BRAKE</button><button data-key="ArrowDown" aria-label="Brake and drive backwards"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path transform="rotate(180)" d="M0-10L10 1H4V10H-4V1H-10Z"/></svg></button><button data-key="ArrowUp" aria-label="Drive forwards"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path transform="rotate(0)" d="M0-10L10 1H4V10H-4V1H-10Z"/></svg></button></div>
 </div>
 
+<div id="tube" hidden><b>YouTube</b><button id="tubeShut" class="ic cls" aria-label="Close YouTube"></button></div>
 <div id="menu" class="veil" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mt"><h2 id="mt">Break</h2><p id="menuText"></p><button class="main" id="resume">Continue driving</button><button data-open="settings">Settings</button><button data-open="controls">Controls</button><button data-open="music">Music</button><button id="quit">Back to the start page</button></div></div>
 
 <div id="sheet" class="veil" hidden><div class="card wide" role="dialog" aria-modal="true" aria-labelledby="st"><header><h2 id="st">Settings</h2><button id="shut" class="ic cls" aria-label="Close"></button></header>
   <section id="settings"><p>Controls</p><div class="seg" role="group" aria-label="Controls"><button data-set="feel" value="soft" aria-pressed="false">Soft</button><button data-set="feel" value="normal" aria-pressed="false">Mid</button><button data-set="feel" value="fast" aria-pressed="false">Fast</button></div><p>Graphics</p><div class="seg" role="group" aria-label="Graphics"><button data-set="look" value="low" aria-pressed="false">Low</button><button data-set="look" value="medium" aria-pressed="false">Mid</button><button data-set="look" value="high" aria-pressed="false">High</button></div><p>Weather and time</p><div class="seg" role="group" aria-label="Weather and time"><button data-set="sky" value="real" aria-pressed="false">Real, now in Karlsruhe</button><button data-set="sky" value="sunny" aria-pressed="false">Always sunny</button></div><p>Sun shadows</p><div class="seg" role="group" aria-label="Sun shadows"><button data-set="sun" value="on" aria-pressed="false">On</button><button data-set="sun" value="off" aria-pressed="false">Off</button></div><p>Traffic</p><div class="seg" role="group" aria-label="Traffic"><button data-set="traffic" value="off" aria-pressed="false">Off</button><button data-set="traffic" value="on" aria-pressed="false">On</button></div><p>Buttons on the screen</p><div class="seg" role="group" aria-label="Buttons on the screen"><button data-set="pads" value="on" aria-pressed="false">Show</button><button data-set="pads" value="off" aria-pressed="false">Hide</button></div></section>
-  <section id="controls"><dl><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Drive, brake. Hold ↓ to reverse</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Steer</dd><dt><kbd>Space</kbd></dt><dd>Strong brake</dd><dt><kbd>C</kbd></dt><dd>Change the view</dd><dt><kbd>Esc</kbd></dt><dd>Break</dd><dt><kbd>T</kbd></dt><dd>Cruise control</dd><dt><kbd>Q</kbd> <kbd>E</kbd></dt><dd>Indicators left, right</dd><dt><kbd>O</kbd></dt><dd>Doors</dd><dt><kbd>H</kbd></dt><dd>Horn</dd><dt><kbd>L</kbd> <kbd>V</kbd></dt><dd>Lights, wipers</dd><dt><kbd>N</kbd></dt><dd>Spoken stops</dd><dt><kbd>M</kbd> <kbd>B</kbd></dt><dd>Music, next song</dd></dl><p>You can also click the buttons on the dashboard, and drag to look around.</p></section>
-  <section id="music"><p>Play songs from your own device. They are not uploaded.</p><label id="songPick" for="songFiles">Choose songs</label><input id="songFiles" type="file" accept="audio/*" multiple><div id="songName">No songs yet</div><div id="songCount"></div><div id="songKeys" class="seg"><button id="songBack" disabled>Back</button><button id="songPlay" disabled>Play</button><button id="songNext" disabled>Next</button></div><label for="songLoud">Volume</label><input id="songLoud" type="range" min="0" max="100" value="60"></section>
+  <section id="controls"><dl><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Drive, brake. Hold ↓ to reverse</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Steer</dd><dt><kbd>Space</kbd></dt><dd>Strong brake</dd><dt><kbd>C</kbd></dt><dd>Change the view</dd><dt><kbd>Esc</kbd></dt><dd>Break</dd><dt><kbd>T</kbd></dt><dd>Cruise control</dd><dt><kbd>Q</kbd> <kbd>E</kbd></dt><dd>Indicators left, right</dd><dt><kbd>O</kbd></dt><dd>Doors</dd><dt><kbd>H</kbd></dt><dd>Horn</dd><dt><kbd>L</kbd> <kbd>V</kbd></dt><dd>Lights, wipers</dd><dt><kbd>N</kbd></dt><dd>Spoken stops</dd><dt><kbd>M</kbd> <kbd>B</kbd></dt><dd>Music, next song or station</dd><dt><kbd>X</kbd></dt><dd>Mute everything</dd></dl><p>You can also click the buttons on the dashboard, and drag to look around.</p></section>
+  <section id="music"><button class="snd" id="muteAll" aria-pressed="true">Mute everything</button>
+  <div class="loud"><label for="carLoud">Train, tram and bus</label><input id="carLoud" type="range" min="0" max="100" value="100"><label for="songLoud">Music</label><input id="songLoud" type="range" min="0" max="100" value="60"></div>
+  <div class="seg" id="from" role="group" aria-label="Where the music comes from"><button data-from="radio">Radio</button><button data-from="tube">YouTube</button><button data-from="files">My songs</button></div>
+  <div id="from-radio"><div id="stations"></div></div>
+  <div id="from-tube" hidden><form id="tubeForm"><label for="tubeLink">Paste the link of a YouTube video or playlist</label><div><input id="tubeLink" type="text" inputmode="url" autocomplete="off" placeholder="https://www.youtube.com/…"><button>Play</button></div></form><p id="tubeSay" role="status"></p></div>
+  <div id="from-files" hidden><p>Play songs from your own device. They are not uploaded.</p><label id="songPick" for="songFiles">Choose songs</label><input id="songFiles" type="file" accept="audio/*" multiple></div>
+  <div id="songName"></div><div id="songCount"></div><div id="songKeys" class="seg"><button id="songBack">Back</button><button id="songPlay">Play</button><button id="songNext">Next</button></div>
+  <p class="note">Radio and YouTube come straight from the station or from YouTube, only after you press play.</p></section>
   <section id="credits"><p>Bus sound: “london bus approaches &amp; leaves” by icmusic, edited by Janis Lukss for <a href="https://github.com/OpenTTD/OpenSFX">OpenSFX</a> (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>).</p><p>Idle sound: “Diesel Truck Idling Front” by ibirdfilm (CC0). Both edited for this game.</p><p>B10 road, Karlsruhe, tram line S5 and the ICE line: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), made shorter.</p><p>Weather: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). Lettering: Exo 2 (SIL OFL).</p><p>Fields and forests of the ICE line: <a href="https://openfreemap.org">OpenFreeMap</a>, © <a href="https://www.openmaptiles.org/">OpenMapTiles</a>.</p></section>
 </div></div>
 
@@ -318,31 +333,6 @@ function useSwitch(name) {
   if (name !== "left" && name !== "right") return;
   if (name === "left") on.right = false; if (name === "right") on.left = false; turned = bus.angle; blink = 0;
 }
-// MUSIC: you choose songs from your own computer or phone. They stay there and are not uploaded anywhere.
-const player = new Audio(); let songs = [], song = 0, loudness = 0.6, speaking = false;
-const setLoud = () => { player.volume = loudness * (speaking ? 0.25 : 1); player.muted = !soundOn; };   // quieter while the bus speaks
-function showSong() {
-  on.music = songs.length > 0 && !player.paused;
-  el("songName").textContent = songs.length ? songs[song].name : "No songs yet"; el("songCount").textContent = songs.length ? song + 1 + " of " + songs.length : "";
-  el("songPlay").textContent = on.music ? "Pause" : "Play"; for (const id of ["songPlay", "songBack", "songNext"]) el(id).disabled = !songs.length;
-}
-function playSong(k) {
-  if (!songs.length) { openSheet("music"); return; }
-  song = (k + songs.length) % songs.length; player.src = songs[song].url; setLoud();
-  player.play().then(() => tip("Now playing: " + songs[song].name)).catch(e => { if (e.name !== "AbortError") tip("This file could not be played: " + songs[song].name); }).finally(showSong);
-}
-function playPause() {
-  if (!songs.length || !player.src) { playSong(song); return; }
-  if (player.paused) player.play().catch(() => {}); else player.pause();
-}
-for (const t of ["play", "pause"]) player.addEventListener(t, showSong);
-player.addEventListener("ended", () => playSong(song + 1));
-el("songFiles").addEventListener("change", e => {
-  const files = [...e.target.files].filter(f => f.type.startsWith("audio/") || /\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(f.name)); if (!files.length) return;
-  songs.forEach(q => URL.revokeObjectURL(q.url)); songs = files.map(f => ({ name: f.name.replace(/\.[^.]+$/, ""), url: URL.createObjectURL(f) })); playSong(0); e.target.blur();
-});
-el("songPlay").addEventListener("click", e => { playPause(); e.target.blur(); }); el("songBack").addEventListener("click", e => { playSong(song - 1); e.target.blur(); }); el("songNext").addEventListener("click", e => { playSong(song + 1); e.target.blur(); });
-el("songLoud").addEventListener("input", e => { loudness = e.target.value / 100; setLoud(); }); el("songLoud").addEventListener("change", e => e.target.blur());
 // The bus speaks German, if the browser has a voice
 function say(text) {
   if (!on.voice || !soundOn || !audio || !window.speechSynthesis) return;
@@ -388,7 +378,7 @@ function buildSound(a) {
   return { a, out, horn, noise, filter, tone, engine, parts, ready, tyres, brakes, squeal, braking: false, rpm: 640, gear: 0, load: 0 };
 }
 function startSound() {                       // browsers allow sound only after a key or click
-  if (!audio && soundOn && window.AudioContext) audio = buildSound(new AudioContext());
+  if (!audio && soundOn && window.AudioContext) { audio = buildSound(new AudioContext()); setLoud(); }
   if (audio && soundOn && audio.a.state === "suspended") audio.a.resume();
 }
 function puff(freq, type, loud, time) {       // short noise: air brakes, doors, bump
@@ -441,11 +431,77 @@ function engineSound(dt, t = audio?.a.currentTime) {
 }
 for (const t of ["keydown", "pointerup", "click"]) addEventListener(t, () => { if (started && !paused) startSound(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) audio?.a.suspend(); else if (started && !paused) startSound(); });
-document.querySelectorAll(".snd").forEach(b => b.addEventListener("click", () => {
-  soundOn = !soundOn; document.querySelectorAll(".snd").forEach(q => q.setAttribute("aria-pressed", soundOn)); speaking = false; setLoud();
+const muteAll = () => { soundOn = !soundOn; document.querySelectorAll(".snd").forEach(q => q.setAttribute("aria-pressed", soundOn)); el("muteAll").textContent = soundOn ? "Mute everything" : "Sound is off. Turn it on"; tip(soundOn ? "Sound on." : "Everything is muted. Press X for sound."); speaking = false; setLoud();
   if (soundOn) { if (started && !paused) startSound(); } else { audio?.a.suspend(); window.speechSynthesis?.cancel(); }
-  b.blur();
-}));
+};
+document.querySelectorAll(".snd").forEach(b => b.addEventListener("click", () => { muteAll(); b.blur(); }));
+addEventListener("keydown", e => { if (e.key.toLowerCase() === "x" && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA/.test(e.target.tagName) ) muteAll(); });
+// MUSIC: live radio, YouTube, or songs from your own device (those are not uploaded anywhere).
+// Nothing is loaded from a station or from YouTube before you press play. LIVE = [name, what it plays, stream]
+const LIVE = [["Suryan FM", "Tamil, Chennai", "https://listen.openstream.co/6714/audio"], ["Hello FM", "Tamil", "https://listen.openstream.co/4428/audio"], ["Mirchi", "Tamil, Chennai", "https://listen.openstream.co/4543/audio"], ["BIG FM", "Tamil", "https://stream.zeno.fm/r2gn1pgm4qruv"], ["BIG 92.7", "Hindi", "https://stream.zeno.fm/dbstwo3dvhhtv"],
+  ["Radio Regenbogen", "Pop, Karlsruhe", "https://stream.regenbogen.de/karlsruhe/mp3-128/radiobrowser"], ["SWR3", "Pop, Baden-Baden", "https://liveradio.swr.de/sw282p3/swr3/play.mp3"], ["bigFM", "Hits and dance", "https://stream.bigfm.de/deutschland/mp3-128/radio-browser"], ["1LIVE", "Young pop, Cologne", "https://wdr-1live-live.icecastssl.wdr.de/wdr/1live/live/mp3/128/stream.mp3"], ["Bayern 3", "Pop, Munich", "https://dispatcher.rndfnk.com/br/br3/live/mp3/mid"], ["bigFM LoFi", "Calm beats", "https://stream.bigfm.de/lofifocus/mp3-128/radiobrowser"], ["Christmas Hits", "Radio Regenbogen", "https://stream.regenbogen.de/christmas/mp3-128/radiobrowser"]];
+const player = new Audio(); let songs = [], song = 0, loudness = 0.6, carLoud = 1, speaking = false, source = "radio", station = 0, wanted = false, tries = 0, waitFor = 0, tube = null, tubeOn = false, tubeName = "", tubeLink = "";
+try { const c = JSON.parse(localStorage.getItem("bus-music") || "{}"); if (["radio", "tube", "files"].includes(c.source)) source = c.source; if (LIVE[c.station]) station = c.station; if (c.music >= 0 && c.music <= 1) loudness = c.music; if (c.car >= 0 && c.car <= 1) carLoud = c.car; if (typeof c.link === "string") tubeLink = c.link.slice(0, 300); } catch (e) {}
+const keepMusic = () => { try { localStorage.setItem("bus-music", JSON.stringify({ source, station, music: loudness, car: carLoud, link: tubeLink })); } catch (e) {} };
+const tellTube = (func, args = []) => { try { tube?.contentWindow.postMessage(JSON.stringify({ event: "command", func, args }), "https://www.youtube-nocookie.com"); } catch (e) {} };
+const setLoud = () => {                            // quieter while the bus speaks
+  const v = loudness * (speaking ? 0.25 : 1); player.volume = v; player.muted = !soundOn; if (tube) { tellTube(soundOn ? "unMute" : "mute"); tellTube("setVolume", [Math.round(v * 100)]); } if (audio) audio.out.gain.value = 0.7 * carLoud;
+};
+function showSong() {
+  on.music = source === "tube" ? !!tube && tubeOn : source === "radio" ? wanted : songs.length > 0 && !player.paused; const empty = source === "files" && !songs.length || source === "tube" && !tube && !tubeLink;
+  el("songName").textContent = source === "radio" ? LIVE[station][0] : source === "tube" ? tubeName || (tube ? "YouTube" : "No video yet") : songs.length ? songs[song].name : "No songs yet";
+  el("songCount").textContent = source === "radio" ? wanted ? player.readyState > 2 && !player.paused ? "Live now" : "Connecting…" : LIVE[station][1] : source === "files" && songs.length ? song + 1 + " of " + songs.length : "";
+  el("songPlay").textContent = on.music ? "Pause" : "Play"; for (const id of ["songPlay", "songBack", "songNext"]) el(id).disabled = empty;
+  document.querySelectorAll("#from button").forEach(b => b.setAttribute("aria-pressed", b.dataset.from === source)); for (const k of ["radio", "tube", "files"]) el("from-" + k).hidden = k !== source; document.querySelectorAll("#stations button").forEach((b, i) => b.setAttribute("aria-pressed", source === "radio" && wanted && i === station));
+}
+function quiet() { clearTimeout(waitFor); wanted = false; player.pause(); player.removeAttribute("src"); player.load(); }
+function closeTube() { tube?.remove(); tube = null; tubeOn = false; tubeName = ""; el("tube").hidden = true; document.body.classList.remove("tubes"); }
+function setSource(k) { if (k === source) return; quiet(); closeTube(); source = k; keepMusic(); showSong(); }
+// radio
+function playRadio(k, again) {
+  if (!again) tries = 0; closeTube(); source = "radio"; station = (k + LIVE.length) % LIVE.length; keepMusic(); clearTimeout(waitFor); wanted = true; player.src = LIVE[station][2]; setLoud(); const now = station;
+  tip("Radio: " + LIVE[station][0]); player.play().catch(() => {}); waitFor = setTimeout(() => { if (wanted && station === now && player.readyState < 3) nextRadio(); }, 15000); showSong();
+}
+function nextRadio() { if (!wanted) return; if (++tries >= 4) { quiet(); tip("No radio at the moment. Check your internet."); showSong(); return; } playRadio(station + 1, true); }
+player.addEventListener("error", () => { if (source === "radio" && wanted && player.getAttribute("src")) nextRadio(); }); player.addEventListener("playing", () => { tries = 0; clearTimeout(waitFor); showSong(); });
+el("stations").append(...LIVE.map(([n, t], i) => { const b = document.createElement("button"), s = document.createElement("small"); b.textContent = n; s.textContent = t; b.append(s); b.addEventListener("click", () => { if (wanted && source === "radio" && station === i) { quiet(); showSong(); } else playRadio(i); b.blur(); }); return b; }));
+// YouTube: the normal YouTube player in a small box
+function readLink(text) { try { const u = new URL(/^https?:/i.test(text.trim()) ? text.trim() : "https://" + text.trim()), h = u.hostname.replace(/^(www|m|music)\./, ""); if (!["youtube.com", "youtu.be", "youtube-nocookie.com"].includes(h)) return null; const id = (h === "youtu.be" ? u.pathname.slice(1) : u.searchParams.get("v") || (u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]+)/) || [])[1] || "").split("/")[0], list = u.searchParams.get("list") || ""; const v = /^[\w-]{11}$/.test(id) ? id : "", l = /^[\w-]{12,64}$/.test(list) && !(v && list.startsWith("RD")) ? list : ""; return v || l ? { v, l } : null; } catch (e) { return null; } }
+function playTube(text) {
+  const q = readLink(text); if (!q) { el("tubeSay").textContent = "This is not a YouTube link. Copy the link of a video or a playlist."; return; }
+  quiet(); closeTube(); source = "tube"; tubeLink = text.trim().slice(0, 300); keepMusic(); el("tubeSay").textContent = "";
+  const f = tube = document.createElement("iframe"); f.title = "YouTube player"; f.allow = "autoplay; encrypted-media; picture-in-picture"; f.referrerPolicy = "strict-origin-when-cross-origin"; f.src = "https://www.youtube-nocookie.com/embed/" + (q.v || "videoseries") + "?autoplay=1&playsinline=1&enablejsapi=1&rel=0" + (q.l ? "&list=" + q.l : "") + "&origin=" + encodeURIComponent(location.origin);
+  f.addEventListener("load", () => { let n = 0; const hi = setInterval(() => { if (tube !== f || ++n > 8) { clearInterval(hi); return; } try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "https://www.youtube-nocookie.com"); } catch (e) {} if (n === 2) setLoud(); }, 400); }); el("tube").prepend(f); el("tube").hidden = false; document.body.classList.add("tubes"); tubeOn = true; showSong();
+}
+addEventListener("message", e => { if (!tube || e.source !== tube.contentWindow || e.origin !== "https://www.youtube-nocookie.com") return; let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+  if (m.event === "onReady") setLoud(); if (m.event === "onError") { el("tubeSay").textContent = "YouTube does not allow this video on other websites. Try another link."; tip("This YouTube video can't be played here. Try another link."); }
+  const i = m.info; if (i && typeof i === "object") { if (typeof i.playerState === "number") tubeOn = i.playerState === 1 || i.playerState === 3; if (i.videoData?.title) tubeName = String(i.videoData.title).slice(0, 80); showSong(); } });
+el("tubeForm").addEventListener("submit", e => { e.preventDefault(); playTube(el("tubeLink").value); el("tubeLink").blur(); }); el("tubeLink").value = tubeLink; el("tubeShut").addEventListener("click", () => { closeTube(); showSong(); });
+// songs from the device
+function playSong(k) {
+  if (source === "radio") { playRadio(station + (k > song ? 1 : k < song ? -1 : 0)); return; }
+  if (source === "tube") { if (tube) tellTube(k < song ? "previousVideo" : "nextVideo"); else if (tubeLink) playTube(tubeLink); else openSheet("music"); return; }
+  if (!songs.length) { openSheet("music"); return; }
+  song = (k + songs.length) % songs.length; player.src = songs[song].url; setLoud();
+  player.play().then(() => tip("Now playing: " + songs[song].name)).catch(e => { if (e.name !== "AbortError") tip("This file could not be played: " + songs[song].name); }).finally(showSong);
+}
+function playPause() {
+  if (source === "radio") { if (wanted) { quiet(); tip("Radio off."); showSong(); } else playRadio(station); return; }
+  if (source === "tube") { if (!tube) { if (tubeLink) playTube(tubeLink); else openSheet("music"); return; } tellTube(tubeOn ? "pauseVideo" : "playVideo"); tubeOn = !tubeOn; showSong(); return; }
+  if (!songs.length || !player.src) { playSong(song); return; }
+  if (player.paused) player.play().catch(() => {}); else player.pause();
+}
+for (const t of ["play", "pause"]) player.addEventListener(t, showSong);
+player.addEventListener("ended", () => { if (source === "files") playSong(song + 1); else if (wanted) nextRadio(); });
+el("songFiles").addEventListener("change", e => {
+  const files = [...e.target.files].filter(f => f.type.startsWith("audio/") || /\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i.test(f.name)); if (!files.length) return;
+  songs.forEach(q => URL.revokeObjectURL(q.url)); songs = files.map(f => ({ name: f.name.replace(/\.[^.]+$/, ""), url: URL.createObjectURL(f) })); song = 0; source = "files"; playSong(0); e.target.blur();
+});
+document.querySelectorAll("#from button").forEach(b => b.addEventListener("click", () => { setSource(b.dataset.from); b.blur(); }));
+el("songPlay").addEventListener("click", e => { playPause(); e.target.blur(); }); el("songBack").addEventListener("click", e => { playSong(song - 1); e.target.blur(); }); el("songNext").addEventListener("click", e => { playSong(song + 1); e.target.blur(); });
+el("songLoud").value = loudness * 100; el("carLoud").value = carLoud * 100;
+el("songLoud").addEventListener("input", e => { loudness = e.target.value / 100; setLoud(); }); el("carLoud").addEventListener("input", e => { carLoud = e.target.value / 100; setLoud(); }); for (const id of ["songLoud", "carLoud"]) el(id).addEventListener("change", e => { keepMusic(); e.target.blur(); });
+showSong();
 // Windows: settings, controls, music and credits
 function openSheet(name) { for (const k in keys) keys[k] = false; document.querySelectorAll("#sheet section").forEach(q => q.classList.toggle("show", q.id === name)); el("st").textContent = name[0].toUpperCase() + name.slice(1); el("sheet").hidden = false; el("shut").focus(); }
 const closeSheet = () => { el("sheet").hidden = true; document.activeElement?.blur(); };
@@ -2422,7 +2478,7 @@ function start(d) {
 hot?.ready ? hot.ready(start) : start(hot?.data);
 // The website looks for a newer version by itself, when it opens and when you come back to the tab (never while driving)
 if (/github\.io$/.test(location.hostname)) {
-  const VERSION = "202612230028", look4new = async () => {
+  const VERSION = "202612230041", look4new = async () => {
     if (started || document.hidden) return;
     try { const a = await fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); if (!a.ok) return; const now = (await a.text()).trim(); if (!/^\d+$/.test(now) || +now <= +VERSION || started || new URLSearchParams(location.search).get("v") === now) return; location.replace(location.pathname + "?v=" + now + location.hash); } catch (e) {}
   };
@@ -2452,7 +2508,7 @@ if (/github\.io$/.test(location.hostname)) {
 {
   let m = ""; try { m = location.hash.slice(1) || localStorage.getItem("bus-map") || ""; } catch (e) {}
   const fail = () => { try { localStorage.setItem("bus-map", "b10"); } catch (e) {} location.hash = "b10"; runGame(); setTimeout(() => { document.getElementById("lineText").textContent = "The ICE map could not be loaded here. It works on the website."; }, 400); };
-  if (m === "ice") fetch("ice.json?v=202612230028").then(r => r.ok ? r.json() : Promise.reject(new Error("map"))).then(d => { window.ICELINE = d; }, () => { window.ICELINE = null; }).then(() => { if (window.ICELINE) runGame(); else fail(); });
+  if (m === "ice") fetch("ice.json?v=202612230041").then(r => r.ok ? r.json() : Promise.reject(new Error("map"))).then(d => { window.ICELINE = d; }, () => { window.ICELINE = null; }).then(() => { if (window.ICELINE) runGame(); else fail(); });
   else runGame();
 }
 </script>
