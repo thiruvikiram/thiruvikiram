@@ -113,7 +113,7 @@ body.tubes #map{display:none!important}@media(max-width:820px) and (orientation:
   <section id="trip" aria-label="Choose your trip">
     <div id="rail"><div id="strip" role="group" aria-label="Start at this stop"></div><div id="roller" aria-hidden="true"><svg class="wheel" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-linecap="round"><circle cx="32" cy="32" r="26" stroke-width="7"/><path d="M8 31Q20 23 32 24T56 31" stroke-width="6"/><path d="M29 36L27.500 56M35 36L36.500 56" stroke-width="4.500"/></g><circle cx="32" cy="31" r="8.500" fill="currentColor"/></svg></div></div>
     <div id="deck">
-      <div id="lines" role="group" aria-label="Line"><button data-map="b10"><b>10</b><span>To Pforzheim</span></button><button data-map="s5"><b>S5</b><span>Tram</span></button><button data-map="ice"><b>ICE</b><span>To Frankfurt</span></button><button data-map="village"><b>42</b><span>Villages</span></button><button data-map="city"><b>1</b><span>City</span></button></div>
+      <div id="lines" role="group" aria-label="Line"><button data-map="b10"><b>10</b><span>To Pforzheim</span></button><button type="button" onclick="location.href='tram1/'"><b>T1</b><span>New tram</span></button><button data-map="s5"><b>S5</b><span>Tram</span></button><button data-map="ice"><b>ICE</b><span>To Frankfurt</span></button><button data-map="village"><b>42</b><span>Villages</span></button><button data-map="city"><b>1</b><span>City</span></button></div>
       <button id="way" hidden>Change direction</button>
       <button id="go" disabled>Loading…</button>
     </div>
@@ -2479,7 +2479,7 @@ function start(d) {
 hot?.ready ? hot.ready(start) : start(hot?.data);
 // The website looks for a newer version by itself, when it opens and when you come back to the tab (never while driving)
 if (/github\.io$/.test(location.hostname)) {
-  const VERSION = "202612230053", look4new = async () => {
+  const VERSION = "202612231723", look4new = async () => {
     if (started || document.hidden) return;
     try { const a = await fetch("version.txt?t=" + Date.now(), { cache: "no-store" }); if (!a.ok) return; const now = (await a.text()).trim(); if (!/^\d+$/.test(now) || +now <= +VERSION || started || new URLSearchParams(location.search).get("v") === now) return; location.replace(location.pathname + "?v=" + now + location.hash); } catch (e) {}
   };
