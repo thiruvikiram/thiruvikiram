@@ -16,6 +16,18 @@ A UR10e robot arm that picks and places parts live in the browser, with real phy
 
 ---
 
+## 🎯 Object tracking with a Kalman filter
+
+A MATLAB seminar project. It finds a moving person in a video and follows the position with a Kalman filter, even when the measurement is noisy.
+
+**[Open the project](https://github.com/thiruvikiram/Kalman)**
+
+[![Finding the person: frame, difference and largest area](docs/kalman_detect.png)](https://github.com/thiruvikiram/Kalman)
+
+*Video picture: sample video from MathWorks.*
+
+---
+
 ## 🚌 Karlsruhe Bus Service
 
 A 3D driving simulator of Karlsruhe. Drive a bus, a tram or an ICE train from the driver's seat. It is free and needs no download.
